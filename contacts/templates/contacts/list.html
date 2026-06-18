@@ -1,0 +1,110 @@
+{% extends 'contacts/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Daftar Kontak</h1>
+    <div>
+        <a href="?view=grid" class="btn btn-outline-secondary btn-sm"><i class="bi bi-grid"></i></a>
+        <a href="?view=list" class="btn btn-outline-secondary btn-sm"><i class="bi bi-list-ul"></i></a>
+        <a href="{% url 'contacts:export_contacts' %}?{{ request.GET.urlencode }}" class="btn btn-success btn-sm">📥 Export</a>
+    </div>
+</div>
+
+<form method="get" class="row g-3 mb-4">
+    <div class="col-md-5">
+        <input type="text" name="q" class="form-control" placeholder="Cari..." value="{{ query }}">
+    </div>
+    <div class="col-md-4">
+        <select name="tag" class="form-select">
+            <option value="">Semua Tag</option>
+            {% for tag in tags %}
+                <option value="{{ tag.id }}" {% if selected_tag == tag.id|stringformat:"s" %}selected{% endif %}>{{ tag.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button type="submit" class="btn btn-primary w-100">Cari</button>
+    </div>
+</form>
+
+<form method="post" action="{% url 'contacts:bulk_action' %}" id="bulkForm">
+    {% csrf_token %}
+    <div class="mb-3">
+        <div class="btn-group">
+            <select name="action" class="form-select" style="width:auto;">
+                <option value="">-- Aksi Massal --</option>
+                <option value="delete">Pindahkan ke Sampah</option>
+                <option value="export">Export Terpilih</option>
+                {% for tag in tags %}
+                    <option value="add_tag_{{ tag.id }}">Tambah Tag "{{ tag.name }}"</option>
+                    <option value="remove_tag_{{ tag.id }}">Hapus Tag "{{ tag.name }}"</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-secondary">Jalankan</button>
+        </div>
+        <button type="button" class="btn btn-outline-primary btn-sm" id="selectAll">Pilih Semua</button>
+        <button type="button" class="btn btn-outline-danger btn-sm" id="deselectAll">Hapus Pilihan</button>
+    </div>
+
+    <div class="row">
+        {% for contact in contacts %}
+            <div class="{% if view_style == 'list' %}col-12{% else %}col-md-3{% endif %} mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="form-check">
+                            <input class="form-check-input contact-checkbox" type="checkbox" name="selected_ids" value="{{ contact.id }}" id="check{{ contact.id }}">
+                            <label class="form-check-label" for="check{{ contact.id }}">
+                                <h5 class="card-title d-inline">{{ contact.full_name }}
+                                    {% if contact.is_favorite %}⭐{% endif %}
+                                </h5>
+                            </label>
+                        </div>
+                        <p class="card-text mb-1">📞 {{ contact.phone }}</p>
+                        <p class="card-text mb-1">✉️ {{ contact.email|default:"-" }}</p>
+                        <p class="card-text">
+                            {% for tag in contact.tags.all %}
+                                <span class="badge bg-secondary">{{ tag.name }}</span>
+                            {% endfor %}
+                        </p>
+                        <div class="mt-2">
+                            <a href="{% url 'contacts:contact_detail' contact.id %}" class="btn btn-sm btn-info">Detail</a>
+                            <a href="{% url 'contacts:contact_update' contact.id %}" class="btn btn-sm btn-warning">Edit</a>
+                            <a href="{% url 'contacts:contact_delete' contact.id %}" class="btn btn-sm btn-danger">Hapus</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="alert alert-info">Tidak ada kontak.</div>
+        {% endfor %}
+    </div>
+</form>
+
+<!-- Pagination -->
+<div class="d-flex justify-content-center">
+    <nav>
+        <ul class="pagination">
+            {% if contacts.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page=1">&laquo;</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ contacts.previous_page_number }}">&lsaquo;</a></li>
+            {% endif %}
+            <li class="page-item active"><span class="page-link">{{ contacts.number }}</span></li>
+            {% if contacts.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ contacts.next_page_number }}">&rsaquo;</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ contacts.paginator.num_pages }}">&raquo;</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('selectAll').addEventListener('click', function(){
+        document.querySelectorAll('.contact-checkbox').forEach(cb => cb.checked = true);
+    });
+    document.getElementById('deselectAll').addEventListener('click', function(){
+        document.querySelectorAll('.contact-checkbox').forEach(cb => cb.checked = false);
+    });
+</script>
+{% endblock %}

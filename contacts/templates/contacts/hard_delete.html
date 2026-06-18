@@ -1,0 +1,15 @@
+{% extends 'contacts/base.html' %}
+
+{% block content %}
+<div class="card border-danger">
+    <div class="card-body">
+        <h3 class="text-danger">⚠️ Hapus Permanen?</h3>
+        <p>Apakah Anda yakin ingin menghapus permanen <strong>{{ contact.full_name }}</strong>? Data tidak dapat dikembalikan.</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Ya, Hapus Permanen</button>
+            <a href="{% url 'contacts:trash_list' %}" class="btn btn-secondary">Batal</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

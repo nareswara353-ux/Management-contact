@@ -1,0 +1,94 @@
+{% extends 'contacts/base.html' %}
+
+{% block content %}
+<h1 class="mb-4">Dashboard</h1>
+<div class="row">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Total Kontak</h5>
+                <p class="card-text display-6">{{ total_contacts }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Favorit</h5>
+                <p class="card-text display-6">{{ favorite_count }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title">Baru Bulan Ini</h5>
+                <p class="card-text display-6">{{ new_this_month }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">Ulang Tahun Mendatang</h5>
+                <p class="card-text display-6">{{ upcoming_birthdays|length }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Distribusi Tag</div>
+            <div class="card-body">
+                <canvas id="tagChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Kontak Ulang Tahun dalam 7 Hari</div>
+            <ul class="list-group list-group-flush">
+                {% for contact in upcoming_birthdays %}
+                    <li class="list-group-item">{{ contact.full_name }} - {{ contact.birth_date|date:"d M" }}</li>
+                {% empty %}
+                    <li class="list-group-item">Tidak ada ulang tahun dalam 7 hari ke depan.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+{{ tag_data|json_script:"tagData" }}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const tagDataElement = document.getElementById('tagData');
+    const tagData = JSON.parse(tagDataElement.textContent);
+    const labels = tagData.map(item => item.name);
+    const counts = tagData.map(item => item.count);
+    const colors = ['#007bff', '#28a745', '#ffc107', '#dc3545', '#17a2b8', '#6f42c1', '#fd7e14', '#20c997'];
+
+    const ctx = document.getElementById('tagChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Jumlah Kontak',
+                data: counts,
+                backgroundColor: colors.slice(0, labels.length),
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'contacts/base.html' %}
+
+{% block content %}
+<div class="card border-danger">
+    <div class="card-body">
+        <h3 class="text-danger">⚠️ Hapus Kontak?</h3>
+        <p>Apakah Anda yakin ingin menghapus <strong>{{ contact.full_name }}</strong>? Kontak akan dipindahkan ke sampah.</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Ya, Hapus</button>
+            <a href="{% url 'contacts:contact_list' %}" class="btn btn-secondary">Batal</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

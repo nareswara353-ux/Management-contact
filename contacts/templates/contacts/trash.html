@@ -1,0 +1,42 @@
+{% extends 'contacts/base.html' %}
+
+{% block content %}
+<h1>Tempat Sampah</h1>
+<a href="{% url 'contacts:contact_list' %}" class="btn btn-secondary mb-3">Kembali ke Daftar</a>
+<form method="post" action="{% url 'contacts:bulk_action' %}">
+    {% csrf_token %}
+    <div class="mb-2">
+        <select name="action" class="form-select" style="width:auto;display:inline-block;">
+            <option value="restore">Pulihkan</option>
+            <option value="hard_delete">Hapus Permanen</option>
+        </select>
+        <button type="submit" class="btn btn-secondary">Jalankan</button>
+    </div>
+    <table class="table table-striped">
+        <thead>
+            <tr><th><input type="checkbox" id="selectAllTrash"></th><th>Nama</th><th>Telepon</th><th>Dihapus</th><th>Aksi</th></tr>
+        </thead>
+        <tbody>
+            {% for contact in contacts %}
+            <tr>
+                <td><input type="checkbox" name="selected_ids" value="{{ contact.id }}"></td>
+                <td>{{ contact.full_name }}</td>
+                <td>{{ contact.phone }}</td>
+                <td>{{ contact.deleted_at|date:"d M Y H:i" }}</td>
+                <td>
+                    <a href="{% url 'contacts:restore_contact' contact.id %}" class="btn btn-sm btn-success">Pulihkan</a>
+                    <a href="{% url 'contacts:hard_delete_contact' contact.id %}" class="btn btn-sm btn-danger">Hapus Permanen</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5">Tempat sampah kosong.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</form>
+<script>
+    document.getElementById('selectAllTrash').addEventListener('change', function(){
+        document.querySelectorAll('input[name="selected_ids"]').forEach(cb => cb.checked = this.checked);
+    });
+</script>
+{% endblock %}

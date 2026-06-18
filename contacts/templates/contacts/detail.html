@@ -1,0 +1,29 @@
+{% extends 'contacts/base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between">
+        <h2>{{ contact.full_name }} {% if contact.is_favorite %}⭐{% endif %}</h2>
+        <div>
+            <a href="{% url 'contacts:download_vcard' contact.id %}" class="btn btn-primary btn-sm">⬇️ vCard</a>
+            <a href="{% url 'contacts:send_email' contact.id %}" class="btn btn-success btn-sm">📧 Kirim Email</a>
+        </div>
+    </div>
+    <div class="card-body">
+        <p><strong>📞 Telepon:</strong> {{ contact.phone }}</p>
+        <p><strong>✉️ Email:</strong> {{ contact.email|default:"-" }}</p>
+        <p><strong>📍 Alamat:</strong> {{ contact.address|default:"-"|linebreaks }}</p>
+        <p><strong>🏷️ Tags:</strong>
+            {% for tag in contact.tags.all %}
+                <span class="badge bg-secondary">{{ tag.name }}</span>
+            {% empty %}
+                -
+            {% endfor %}
+        </p>
+        <p><strong>🎂 Tanggal Lahir:</strong> {{ contact.birth_date|default:"-" }}</p>
+        <p><strong>📝 Catatan:</strong> {{ contact.notes|default:"-"|linebreaks }}</p>
+        <p><small class="text-muted">Dibuat: {{ contact.created_at|date:"d M Y H:i" }}</small></p>
+    </div>
+</div>
+<a href="{% url 'contacts:contact_list' %}" class="btn btn-secondary mt-3">Kembali</a>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'contacts/base.html' %}
+
+{% block content %}
+<h1>Import Kontak dari Excel</h1>
+<p>Upload file .xlsx dengan header: <code>first_name, last_name, phone, email, address, tags, favorite, birth_date, notes</code></p>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="mb-3">
+        <input type="file" name="file" class="form-control" accept=".xlsx,.xls" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Upload & Import</button>
+    <a href="{% url 'contacts:contact_list' %}" class="btn btn-secondary">Batal</a>
+</form>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'contacts/base.html' %}
+
+{% block content %}
+<h1>Gabungkan Kontak Duplikat</h1>
+<p>Pilih kontak utama dan kontak duplikat untuk digabung.</p>
+
+{% for group in duplicate_groups %}
+    <div class="card mb-3">
+        <div class="card-header">Duplikat untuk nomor: {{ group.0.phone }}</div>
+        <div class="card-body">
+            <form method="post" action="{% url 'contacts:merge_contacts' %}">
+                {% csrf_token %}
+                <div class="mb-2">
+                    <label>Pilih Kontak Utama:</label>
+                    <select name="primary" class="form-select">
+                        {% for contact in group %}
+                            <option value="{{ contact.id }}">{{ contact.full_name }} ({{ contact.email }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label>Pilih Duplikat (bisa lebih dari satu):</label>
+                    {% for contact in group %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="duplicates" value="{{ contact.id }}" id="dup{{ contact.id }}">
+                            <label class="form-check-label" for="dup{{ contact.id }}">{{ contact.full_name }}</label>
+                        </div>
+                    {% endfor %}
+                </div>
+                <button type="submit" class="btn btn-warning">Gabungkan</button>
+            </form>
+        </div>
+    </div>
+{% empty %}
+    <div class="alert alert-success">Tidak ada duplikat ditemukan.</div>
+{% endfor %}
+<a href="{% url 'contacts:contact_list' %}" class="btn btn-secondary">Kembali</a>
+{% endblock %}
